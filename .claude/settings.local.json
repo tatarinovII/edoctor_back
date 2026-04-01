@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /Users/ilyatatarinov/development/IDEA/edoctor/src/main/kotlin -type f -name *Database* -o -name *database*)"
+    ]
+  }
+}
