@@ -7,13 +7,8 @@ import kotlinx.serialization.Serializable
 
 fun Application.configureRouting() {
     routing {
-        get("/login") {
-            call.respond(Test("Hello, world!"))
+        get("/") {
+            call.respond(mapOf("status" to "ok"))
         }
     }
 }
-
-@Serializable
-data class Test (
-    val text: String
-)

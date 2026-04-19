@@ -3,36 +3,41 @@ package com.tatarinov.database.users
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.insert
-import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 object Users : Table("users") {
-    private val login = varchar("login", 25)
-    private val password = varchar("password", 25)
-    private val username = varchar("username", 25)
-    private val email = varchar("email", 25)
+    private val email = varchar("email", 50)
+    private val password = varchar("password", 100)
+    private val firstName = varchar("firstName", 25)
+    private val lastName = varchar("lastName", 25)
+    private val dateOfBirth = varchar("birth", 20)
+    private val accountType = varchar("accountType", 20)
 
     fun insert(userDTO: UserDTO) {
         transaction {
             Users.insert {
-                it[login] = userDTO.login
-                it[password] = userDTO.password
-                it[username] = userDTO.username
                 it[email] = userDTO.email
+                it[password] = userDTO.password
+                it[firstName] = userDTO.firstName
+                it[lastName] = userDTO.lastName
+                it[dateOfBirth] = userDTO.dateOfBirth
+                it[accountType] = userDTO.accountType
             }
         }
     }
 
-    fun fetchUser(login: String): UserDTO? {
+    fun fetchUserByEmail(email: String): UserDTO? {
         return transaction {
-            val userModel = Users.selectAll().where(Users.login eq login).singleOrNull()
-            if (userModel != null) {
+            val user = Users.selectAll().where(Users.email eq email).singleOrNull()
+            if (user != null) {
                 UserDTO(
-                    login = userModel[Users.login],
-                    password = userModel[password],
-                    username = userModel[username],
-                    email = userModel[email]
+                    email = user[Users.email],
+                    password = user[password],
+                    firstName = user[firstName],
+                    lastName = user[lastName],
+                    dateOfBirth = user[dateOfBirth],
+                    accountType = user[accountType]
                 )
             } else null
         }

@@ -1,8 +1,10 @@
 package com.tatarinov.database.users
 
 data class UserDTO(
-    val login: String,
+    val email: String,
     val password: String,
-    val username: String,
-    val email: String
+    val firstName: String,
+    val lastName: String,
+    val dateOfBirth: String,
+    val accountType: String
 )

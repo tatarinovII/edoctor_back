@@ -1,44 +1,37 @@
 package com.tatarinov.features.register
 
-import com.tatarinov.database.tokens.TokenDTO
-import com.tatarinov.database.tokens.Tokens
 import com.tatarinov.database.users.UserDTO
 import com.tatarinov.database.users.Users
+import com.tatarinov.utils.JwtConfig
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.request.receive
 import io.ktor.server.response.*
-import java.util.UUID
+import org.mindrot.jbcrypt.BCrypt
 
 class RegisterController(private val call: ApplicationCall) {
 
     suspend fun registerUser() {
 
-        val registerReceiveRemote = call.receive<RegisterReceiveRemote>()
+        val receive = call.receive<RegisterReceiveRemote>()
 
-        val user = Users.fetchUser(registerReceiveRemote.login)
+        val user = Users.fetchUserByEmail(receive.email)
 
         if (user != null) {
-            call.respond(HttpStatusCode.Conflict, "User already exists")
+            call.respond(HttpStatusCode.Conflict, "User with this email already exists")
         } else {
-            val token = UUID.randomUUID().toString()
-
+            val token = JwtConfig.generateToken(receive.email)
+            val hashedPassword = if (receive.password != null) BCrypt.hashpw(receive.password, BCrypt.gensalt()) else ""
             Users.insert(
                 UserDTO(
-                    login = registerReceiveRemote.login,
-                    password = registerReceiveRemote.password,
-                    email = registerReceiveRemote.email,
-                    username = ""
+                    email = receive.email,
+                    password = hashedPassword,
+                    firstName = receive.firstName,
+                    lastName = receive.lastName,
+                    dateOfBirth = receive.dateOfBirth,
+                    accountType = receive.accountType
                 )
             )
-
-            Tokens.insert(
-                TokenDTO(
-                    id = UUID.randomUUID().toString(), token = token,
-                    login = registerReceiveRemote.login
-                )
-            )
-
             call.respond(RegisterResponseRemote(token = token))
         }
 

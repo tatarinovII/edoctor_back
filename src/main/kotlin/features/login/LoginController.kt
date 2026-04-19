@@ -1,37 +1,27 @@
 package com.tatarinov.features.login
 
-import com.tatarinov.database.tokens.TokenDTO
-import com.tatarinov.database.tokens.Tokens
 import com.tatarinov.database.users.Users
+import com.tatarinov.utils.JwtConfig
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
-import java.util.UUID
+import org.mindrot.jbcrypt.BCrypt
 
 class LoginController(private val call: ApplicationCall) {
 
     suspend fun loginUser() {
-        val receiveRemote = call.receive<LoginReceiveRemote>()
+        val receive = call.receive<LoginReceiveRemote>()
 
-        val userDto = Users.fetchUser(receiveRemote.login)
+        val user = Users.fetchUserByEmail(receive.email)
 
-        if (userDto == null) {
+        if (user == null) {
             call.respond(HttpStatusCode.BadRequest, "User not found")
+        } else if (!BCrypt.checkpw(receive.password, user.password)) {
+            call.respond(HttpStatusCode.BadRequest, "Invalid password")
         } else {
-            if (userDto.password == receiveRemote.password) {
-                val token = UUID.randomUUID().toString()
-                Tokens.insert(
-                    TokenDTO(
-                        id = UUID.randomUUID().toString(),
-                        login = receiveRemote.login,
-                        token = token
-                    )
-                )
-                call.respond(LoginResponseRemote(token))
-            } else {
-                call.respond(HttpStatusCode.BadRequest, "Invalid password")
-            }
+            val token = JwtConfig.generateToken(receive.email)
+            call.respond(LoginResponseRemote(token))
         }
     }
 }
